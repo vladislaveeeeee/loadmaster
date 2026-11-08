@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
@@ -37,34 +38,56 @@
             <TextField fx:id="stopField"/>
             <CheckBox fx:id="stackableCheckBox" text="Dá sa naň ukladať"/>
             <Button text="Pridať" onAction="#onAddBox" defaultButton="true" styleClass="primary" maxWidth="Infinity"/>
+            <Separator/>
+            <Button text="Ukážkové údaje" onAction="#onDemoData" maxWidth="Infinity"/>
         </VBox>
     </left>
 
     <!-- Stred: tabuľka nákladu -->
     <center>
-        <VBox spacing="8" styleClass="content">
-            <TableView fx:id="boxTable" VBox.vgrow="ALWAYS">
-                <placeholder>
-                    <Label text="Zatiaľ žiadny náklad – pridaj krabicu vľavo"/>
-                </placeholder>
-                <columnResizePolicy>
-                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-                </columnResizePolicy>
-                <columns>
-                    <TableColumn fx:id="nameColumn" text="Názov"/>
-                    <TableColumn fx:id="lengthColumn" text="Dĺžka"/>
-                    <TableColumn fx:id="widthColumn" text="Šírka"/>
-                    <TableColumn fx:id="heightColumn" text="Výška"/>
-                    <TableColumn fx:id="weightColumn" text="kg"/>
-                    <TableColumn fx:id="stopColumn" text="Zastávka"/>
-                    <TableColumn fx:id="stackableColumn" text="Navrch"/>
-                </columns>
-            </TableView>
-            <HBox spacing="8">
-                <Button text="Odstrániť vybranú" onAction="#onRemoveBox"/>
-                <Button text="Vymazať všetko" onAction="#onClearAll"/>
-            </HBox>
-        </VBox>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Náklad">
+                <VBox spacing="8" styleClass="content">
+                    <TableView fx:id="boxTable" VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="Zatiaľ žiadny náklad – pridaj krabicu vľavo"/>
+                        </placeholder>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="nameColumn" text="Názov"/>
+                            <TableColumn fx:id="lengthColumn" text="Dĺžka"/>
+                            <TableColumn fx:id="widthColumn" text="Šírka"/>
+                            <TableColumn fx:id="heightColumn" text="Výška"/>
+                            <TableColumn fx:id="weightColumn" text="kg"/>
+                            <TableColumn fx:id="stopColumn" text="Zastávka"/>
+                            <TableColumn fx:id="stackableColumn" text="Navrch"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="8">
+                        <Button text="Odstrániť vybranú" onAction="#onRemoveBox"/>
+                        <Button text="Vymazať všetko" onAction="#onClearAll"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+            <Tab text="Plán nakládky">
+                <VBox spacing="8" styleClass="content">
+                    <HBox spacing="25" alignment="CENTER_LEFT">
+                        <Label fx:id="floorLabel" styleClass="stat"/>
+                        <Label fx:id="ldmLabel" styleClass="stat"/>
+                        <Label fx:id="notPlacedLabel" styleClass="warning"/>
+                    </HBox>
+                    <Pane fx:id="topPane" VBox.vgrow="ALWAYS" minHeight="150">
+                        <Canvas fx:id="topCanvas"/>
+                    </Pane>
+                    <Pane fx:id="sidePane" VBox.vgrow="ALWAYS" minHeight="150">
+                        <Canvas fx:id="sideCanvas"/>
+                    </Pane>
+                    <HBox fx:id="legendBox" spacing="18" alignment="CENTER_LEFT"/>
+                </VBox>
+            </Tab>
+        </TabPane>
     </center>
 
     <!-- Spodná lišta: súhrn -->

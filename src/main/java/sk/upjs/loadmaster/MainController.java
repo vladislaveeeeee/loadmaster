@@ -3,6 +3,7 @@ package sk.upjs.loadmaster;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -13,7 +14,11 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 
 public class MainController {
 
@@ -45,6 +50,18 @@ public class MainController {
     @FXML private Label weightLabel;
     @FXML private Label volumeLabel;
     @FXML private Label tooBigLabel;
+
+    // --- plán nakládky ---
+    @FXML private Pane topPane;
+    @FXML private Pane sidePane;
+    @FXML private Canvas topCanvas;
+    @FXML private Canvas sideCanvas;
+    @FXML private Label floorLabel;
+    @FXML private Label ldmLabel;
+    @FXML private Label notPlacedLabel;
+    @FXML private HBox legendBox;
+
+    private LoadPlanner planner = new LoadPlanner();
 
     private ObservableList<Box> boxes = FXCollections.observableArrayList();
 
@@ -84,14 +101,30 @@ public class MainController {
             @Override
             protected void updateItem(Box box, boolean empty) {
                 super.updateItem(box, empty);
-                getStyleClass().removeAll("too-big");
-                if (!empty && box != null && !box.fitsInto(truckComboBox.getValue())) {
+                getStyleClass().removeAll("too-big", "not-placed");
+                if (empty || box == null) {
+                    return;
+                }
+                if (!box.fitsInto(truckComboBox.getValue())) {
                     getStyleClass().add("too-big");
+                } else if (planner.getNotPlaced().contains(box)) {
+                    getStyleClass().add("not-placed");
                 }
             }
         });
 
         boxTable.setItems(boxes);
+
+        // Plátno sa natiahne na veľkosť panela a pri zmene veľkosti okna sa plán prekreslí
+        topCanvas.widthProperty().bind(topPane.widthProperty());
+        topCanvas.heightProperty().bind(topPane.heightProperty());
+        sideCanvas.widthProperty().bind(sidePane.widthProperty());
+        sideCanvas.heightProperty().bind(sidePane.heightProperty());
+        topCanvas.widthProperty().addListener((observable, oldValue, newValue) -> drawPlan());
+        topCanvas.heightProperty().addListener((observable, oldValue, newValue) -> drawPlan());
+        sideCanvas.widthProperty().addListener((observable, oldValue, newValue) -> drawPlan());
+        sideCanvas.heightProperty().addListener((observable, oldValue, newValue) -> drawPlan());
+
         stackableCheckBox.setSelected(true);
         stopField.setText("1");
 
@@ -158,6 +191,28 @@ public class MainController {
         updateSummary();
     }
 
+    // Naplní ukážkový náklad (rozvoz pre 3 zastávky) a vyberie nákladné auto 12 t
+    @FXML
+    private void onDemoData() {
+        boxes.clear();
+        boxes.add(new Box("Paleta – nápoje", 120, 80, 140, 520, 1, false));
+        boxes.add(new Box("Paleta – nápoje 2", 120, 80, 140, 520, 1, false));
+        boxes.add(new Box("Elektronika", 60, 40, 40, 15.5, 1, false));
+        boxes.add(new Box("Paleta – drogéria", 120, 80, 110, 280, 2, true));
+        boxes.add(new Box("Paleta – drogéria 2", 120, 80, 110, 280, 2, true));
+        boxes.add(new Box("Oblečenie", 80, 60, 60, 40, 2, true));
+        boxes.add(new Box("Oblečenie 2", 80, 60, 60, 40, 2, true));
+        boxes.add(new Box("Rozmerný stroj", 200, 120, 150, 650, 3, false));
+        boxes.add(new Box("Paleta – stavebniny", 120, 100, 90, 900, 3, true));
+        boxes.add(new Box("Pneumatiky", 100, 100, 80, 200, 3, true));
+        boxes.add(new Box("Chladnička", 70, 70, 180, 85, 3, false));
+        boxes.add(new Box("Práčka", 60, 60, 85, 70, 3, false));
+
+        truckComboBox.getSelectionModel().select(1); // spustí aj onTruckChanged
+        updateSummary();
+        boxTable.refresh();
+    }
+
     @FXML
     private void onRemoveBox() {
         Box selected = boxTable.getSelectionModel().getSelectedItem();
@@ -210,11 +265,58 @@ public class MainController {
             volumeLabel.getStyleClass().add("warning");
         }
 
+        // Naplánujeme rozmiestnenie a prekreslíme plán
+        planner.plan(boxes, truck);
+        drawPlan();
+        floorLabel.setText(String.format("Využitie podlahy: %.1f %%", planner.getFloorUsagePercent(truck)));
+        ldmLabel.setText(String.format("Ložné metre: %.2f m", planner.getLoadingMeters()));
+
+        // Krabice, ktoré sa zmestia samostatne, ale už pre ne nezostalo miesto
+        int notPlacedCount = planner.getNotPlaced().size() - tooBigCount;
+        if (notPlacedCount > 0) {
+            notPlacedLabel.setText("Nevošlo sa do plánu: " + notPlacedCount + " ks");
+        } else {
+            notPlacedLabel.setText("");
+        }
+        boxTable.refresh();
+
         // Počet krabíc, ktoré sa do vozidla nezmestia (zobrazí sa len ak nejaké sú)
         if (tooBigCount > 0) {
             tooBigLabel.setText("Nezmestí sa: " + tooBigCount + " ks");
         } else {
             tooBigLabel.setText("");
+        }
+    }
+
+    // Nakreslí oba pohľady a legendu farieb podľa zastávok
+    private void drawPlan() {
+        Truck truck = truckComboBox.getValue();
+        if (truck == null || topCanvas.getWidth() == 0) {
+            return;
+        }
+        TruckView.drawTopView(topCanvas, truck, planner.getPlacements());
+        TruckView.drawSideView(sideCanvas, truck, planner.getPlacements());
+
+        // Legenda: zastávky, ktoré sú v náklade, od najmenšej
+        legendBox.getChildren().clear();
+        int maxStop = 0;
+        for (int i = 0; i < boxes.size(); i++) {
+            if (boxes.get(i).getStop() > maxStop) {
+                maxStop = boxes.get(i).getStop();
+            }
+        }
+        for (int stop = 1; stop <= maxStop; stop++) {
+            boolean used = false;
+            for (int i = 0; i < boxes.size(); i++) {
+                if (boxes.get(i).getStop() == stop) {
+                    used = true;
+                }
+            }
+            if (used) {
+                Rectangle colorSquare = new Rectangle(14, 14, TruckView.getStopColor(stop));
+                Label label = new Label("Zastávka " + stop, colorSquare);
+                legendBox.getChildren().add(label);
+            }
         }
     }
 

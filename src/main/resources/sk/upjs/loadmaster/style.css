@@ -58,3 +58,15 @@
 .table-row-cell.too-big:selected {
     -fx-background-color: #e57373;
 }
+
+/* Krabica, ktorá sa zmestí, ale v pláne už pre ňu nezostalo miesto */
+.table-row-cell.not-placed {
+    -fx-background-color: #ffe9c7;
+}
+.table-row-cell.not-placed .table-cell {
+    -fx-text-fill: #9c5700;
+}
+.stat {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3864;
+}
