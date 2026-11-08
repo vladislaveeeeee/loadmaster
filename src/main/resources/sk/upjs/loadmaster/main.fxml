@@ -73,6 +73,7 @@
             <Label fx:id="countLabel"/>
             <Label fx:id="weightLabel"/>
             <Label fx:id="volumeLabel"/>
+            <Label fx:id="tooBigLabel" styleClass="warning"/>
         </HBox>
     </bottom>
 </BorderPane>
