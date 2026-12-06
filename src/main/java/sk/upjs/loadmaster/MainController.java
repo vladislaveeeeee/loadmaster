@@ -59,6 +59,9 @@ public class MainController {
     @FXML private Label floorLabel;
     @FXML private Label ldmLabel;
     @FXML private Label notPlacedLabel;
+    @FXML private Label cogLabel;
+    @FXML private Label frontAxleLabel;
+    @FXML private Label rearAxleLabel;
     @FXML private HBox legendBox;
 
     private LoadPlanner planner = new LoadPlanner();
@@ -69,9 +72,10 @@ public class MainController {
     @FXML
     private void initialize() {
         // Prednastavené typy vozidiel
-        truckComboBox.getItems().add(new Truck("Dodávka do 3,5 t", 420, 205, 190, 1200));
-        truckComboBox.getItems().add(new Truck("Nákladné auto 12 t", 720, 245, 260, 5500));
-        truckComboBox.getItems().add(new Truck("Kamión s návesom 13,6 m", 1360, 245, 270, 24000));
+        // názov, dĺžka, šírka, výška, nosnosť, predná náprava, zadná náprava, max. predná, max. zadná (orientačne)
+        truckComboBox.getItems().add(new Truck("Dodávka do 3,5 t", 420, 205, 190, 1200, -90, 280, 500, 900));
+        truckComboBox.getItems().add(new Truck("Nákladné auto 12 t", 720, 245, 260, 5500, -150, 450, 2200, 4000));
+        truckComboBox.getItems().add(new Truck("Kamión s návesom 13,6 m", 1360, 245, 270, 24000, 120, 1050, 11000, 18000));
         truckComboBox.getSelectionModel().select(0);
 
         // Prepojenie stĺpcov s getrami v triede Box (napr. "length" -> getLength())
@@ -270,6 +274,7 @@ public class MainController {
         drawPlan();
         floorLabel.setText(String.format("Využitie podlahy: %.1f %%", planner.getFloorUsagePercent(truck)));
         ldmLabel.setText(String.format("Ložné metre: %.2f m", planner.getLoadingMeters()));
+        updateAxleLabels(truck);
 
         // Krabice, ktoré sa zmestia samostatne, ale už pre ne nezostalo miesto
         int notPlacedCount = planner.getNotPlaced().size() - tooBigCount;
@@ -288,6 +293,33 @@ public class MainController {
         }
     }
 
+    // Ťažisko a zaťaženie náprav, červenou ak je náprava preťažená
+    private void updateAxleLabels(Truck truck) {
+        if (planner.getPlacements().isEmpty()) {
+            cogLabel.setText("Ťažisko: –");
+            frontAxleLabel.setText("");
+            rearAxleLabel.setText("");
+            return;
+        }
+        double cog = planner.getCenterOfGravityX();
+        double cogPercent = cog / truck.getLength() * 100;
+        double front = planner.getFrontAxleLoad(truck);
+        double rear = planner.getRearAxleLoad(truck);
+
+        cogLabel.setText(String.format("Ťažisko: %.2f m od kabíny (%.0f %%)", cog / 100, cogPercent));
+        frontAxleLabel.setText(String.format("Predná náprava: %.0f / %.0f kg", front, truck.getMaxFrontAxleLoad()));
+        rearAxleLabel.setText(String.format("Zadná náprava: %.0f / %.0f kg", rear, truck.getMaxRearAxleLoad()));
+
+        frontAxleLabel.getStyleClass().removeAll("warning");
+        rearAxleLabel.getStyleClass().removeAll("warning");
+        if (front > truck.getMaxFrontAxleLoad()) {
+            frontAxleLabel.getStyleClass().add("warning");
+        }
+        if (rear > truck.getMaxRearAxleLoad()) {
+            rearAxleLabel.getStyleClass().add("warning");
+        }
+    }
+
     // Nakreslí oba pohľady a legendu farieb podľa zastávok
     private void drawPlan() {
         Truck truck = truckComboBox.getValue();
@@ -296,6 +328,9 @@ public class MainController {
         }
         TruckView.drawTopView(topCanvas, truck, planner.getPlacements());
         TruckView.drawSideView(sideCanvas, truck, planner.getPlacements());
+        if (!planner.getPlacements().isEmpty()) {
+            TruckView.drawCenterOfGravity(sideCanvas, truck, planner.getCenterOfGravityX());
+        }
 
         // Legenda: zastávky, ktoré sú v náklade, od najmenšej
         legendBox.getChildren().clear();

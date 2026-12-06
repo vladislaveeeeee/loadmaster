@@ -78,6 +78,11 @@
                         <Label fx:id="ldmLabel" styleClass="stat"/>
                         <Label fx:id="notPlacedLabel" styleClass="warning"/>
                     </HBox>
+                    <HBox spacing="25" alignment="CENTER_LEFT">
+                        <Label fx:id="cogLabel" styleClass="stat"/>
+                        <Label fx:id="frontAxleLabel" styleClass="stat"/>
+                        <Label fx:id="rearAxleLabel" styleClass="stat"/>
+                    </HBox>
                     <Pane fx:id="topPane" VBox.vgrow="ALWAYS" minHeight="150">
                         <Canvas fx:id="topCanvas"/>
                     </Pane>

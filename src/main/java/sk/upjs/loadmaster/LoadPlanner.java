@@ -12,8 +12,9 @@ import java.util.List;
 // 3. Pre každú krabicu skúsime všetky body a obe otočenia (normálne a o 90°)
 //    a vyberieme najlepšie miesto: čo najbližšie ku kabíne (malé x), potom čo najnižšie (malé z),
 //    potom čo najviac vľavo (malé y). Takto sa náklad ukladá po "stenách" od kabíny k dverám.
-// 4. Krabica nesmie byť zatarasená krabicou neskoršej zastávky (pozri isBlocked).
-// 5. Po položení krabice pridáme 3 nové body: za ňu, vedľa nej a na ňu.
+// 4. Ťažšia krabica sa nesmie položiť na ľahšiu.
+// 5. Krabica nesmie byť zatarasená krabicou neskoršej zastávky (pozri isBlocked).
+// 6. Po položení krabice pridáme 3 nové body: za ňu, vedľa nej a na ňu.
 public class LoadPlanner {
 
     private List<Placement> placements = new ArrayList<>();
@@ -48,7 +49,7 @@ public class LoadPlanner {
                         width = box.getLength();
                     }
 
-                    if (canPlace(point[0], point[1], point[2], length, width, box.getHeight(), truck)
+                    if (canPlace(box, point[0], point[1], point[2], length, width, truck)
                             && !isBlocked(point[0], point[1], point[2], length, width, box.getHeight(), box.getStop())) {
                         if (bestPoint == null || isBetter(point, bestPoint)) {
                             bestPoint = point;
@@ -75,7 +76,8 @@ public class LoadPlanner {
     }
 
     // Dá sa krabica s týmito rozmermi položiť na bod (x, y, z)?
-    private boolean canPlace(int x, int y, int z, int length, int width, int height, Truck truck) {
+    private boolean canPlace(Box box, int x, int y, int z, int length, int width, Truck truck) {
+        int height = box.getHeight();
         // 1. Musí byť celá vo vnútri nákladného priestoru
         if (x + length > truck.getLength() || y + width > truck.getWidth() || z + height > truck.getHeight()) {
             return false;
@@ -109,6 +111,9 @@ public class LoadPlanner {
             if (overlapX > 0 && overlapY > 0) {
                 if (!below.getBox().isStackable()) {
                     return false; // pod ňou je krabica, na ktorú sa nesmie ukladať
+                }
+                if (below.getBox().getWeight() < box.getWeight()) {
+                    return false; // ťažká krabica by rozdrvila ľahšiu pod sebou
                 }
                 supportedArea = supportedArea + overlapX * overlapY;
             }
@@ -184,6 +189,50 @@ public class LoadPlanner {
             }
         }
         return floorArea / ((double) truck.getLength() * truck.getWidth()) * 100;
+    }
+
+    // Celková hmotnosť naplánovaného nákladu
+    public double getPlacedWeight() {
+        double total = 0;
+        for (int i = 0; i < placements.size(); i++) {
+            total = total + placements.get(i).getBox().getWeight();
+        }
+        return total;
+    }
+
+    // Ťažisko nákladu v pozdĺžnom smere: vzdialenosť od prednej steny v cm.
+    // Vážený priemer stredov krabíc: súčet (hmotnosť × stred) / celková hmotnosť
+    public double getCenterOfGravityX() {
+        double total = getPlacedWeight();
+        if (total == 0) {
+            return 0;
+        }
+        double sum = 0;
+        for (int i = 0; i < placements.size(); i++) {
+            Placement p = placements.get(i);
+            double middle = p.getX() + p.getLength() / 2.0;
+            sum = sum + p.getBox().getWeight() * middle;
+        }
+        return sum / total;
+    }
+
+    // Zaťaženie zadnej nápravy nákladom – pravidlo páky:
+    // čím je ťažisko bližšie k zadnej náprave, tým viac hmotnosti nesie ona.
+    public double getRearAxleLoad(Truck truck) {
+        double total = getPlacedWeight();
+        double distance = truck.getRearAxle() - truck.getFrontAxle();
+        double rear = total * (getCenterOfGravityX() - truck.getFrontAxle()) / distance;
+        if (rear < 0) {
+            rear = 0;
+        }
+        if (rear > total) {
+            rear = total;
+        }
+        return rear;
+    }
+
+    public double getFrontAxleLoad(Truck truck) {
+        return getPlacedWeight() - getRearAxleLoad(truck);
     }
 
     // Ložné metre (LDM) – ako ďaleko od kabíny siaha náklad, v metroch.
