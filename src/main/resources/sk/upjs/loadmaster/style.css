@@ -46,3 +46,27 @@
     -fx-text-fill: #c00000;
     -fx-font-weight: bold;
 }
+
+/* Riadok s krabicou, ktorá sa nezmestí do vozidla */
+.table-row-cell.too-big {
+    -fx-background-color: #ffd9d9;
+}
+.table-row-cell.too-big .table-cell {
+    -fx-text-fill: #c00000;
+    -fx-font-weight: bold;
+}
+.table-row-cell.too-big:selected {
+    -fx-background-color: #e57373;
+}
+
+/* Krabica, ktorá sa zmestí, ale v pláne už pre ňu nezostalo miesto */
+.table-row-cell.not-placed {
+    -fx-background-color: #ffe9c7;
+}
+.table-row-cell.not-placed .table-cell {
+    -fx-text-fill: #9c5700;
+}
+.stat {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3864;
+}

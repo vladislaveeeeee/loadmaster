@@ -27,6 +27,14 @@ public class Box {
         return (double) length * width * height / 1_000_000;
     }
 
+    // Zmestí sa krabica do nákladného priestoru vozidla? (zatiaľ bez otáčania)
+    public boolean fitsInto(Truck truck) {
+        if (length > truck.getLength() || width > truck.getWidth() || height > truck.getHeight()) {
+            return false;
+        }
+        return true;
+    }
+
     public String getName() {
         return name;
     }
