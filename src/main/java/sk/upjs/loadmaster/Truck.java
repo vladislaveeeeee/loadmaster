@@ -1,6 +1,8 @@
 package sk.upjs.loadmaster;
 
 // Vozidlo a rozmery jeho nákladného priestoru (cm) a maximálna nosnosť (kg).
+// Polohy náprav sú v cm od prednej steny nákladného priestoru (záporné číslo = pred ním, pod kabínou).
+// Maximálne zaťaženia náprav sú len pre náklad (bez hmotnosti samotného vozidla) – orientačné hodnoty.
 public class Truck {
 
     private String name;
@@ -8,13 +10,22 @@ public class Truck {
     private int width;
     private int height;
     private double maxWeight;
+    private int frontAxle;
+    private int rearAxle;
+    private double maxFrontAxleLoad;
+    private double maxRearAxleLoad;
 
-    public Truck(String name, int length, int width, int height, double maxWeight) {
+    public Truck(String name, int length, int width, int height, double maxWeight,
+                 int frontAxle, int rearAxle, double maxFrontAxleLoad, double maxRearAxleLoad) {
         this.name = name;
         this.length = length;
         this.width = width;
         this.height = height;
         this.maxWeight = maxWeight;
+        this.frontAxle = frontAxle;
+        this.rearAxle = rearAxle;
+        this.maxFrontAxleLoad = maxFrontAxleLoad;
+        this.maxRearAxleLoad = maxRearAxleLoad;
     }
 
     public double getVolume() {
@@ -39,6 +50,22 @@ public class Truck {
 
     public double getMaxWeight() {
         return maxWeight;
+    }
+
+    public int getFrontAxle() {
+        return frontAxle;
+    }
+
+    public int getRearAxle() {
+        return rearAxle;
+    }
+
+    public double getMaxFrontAxleLoad() {
+        return maxFrontAxleLoad;
+    }
+
+    public double getMaxRearAxleLoad() {
+        return maxRearAxleLoad;
     }
 
     // Toto sa zobrazí v ComboBoxe

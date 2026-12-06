@@ -62,6 +62,37 @@ public class TruckView {
         }
     }
 
+    // Červená čiara = ťažisko nákladu, sivé krúžky = nápravy (ak sú pod nákladným priestorom)
+    public static void drawCenterOfGravity(Canvas canvas, Truck truck, double cogX) {
+        GraphicsContext g = canvas.getGraphicsContext2D();
+        double scale = getScale(canvas, truck.getLength(), truck.getHeight());
+        double floorY = MARGIN + truck.getHeight() * scale;
+
+        // nápravy
+        g.setFill(Color.web("#555555"));
+        int[] axles = {truck.getFrontAxle(), truck.getRearAxle()};
+        for (int i = 0; i < axles.length; i++) {
+            if (axles[i] >= 0 && axles[i] <= truck.getLength()) {
+                double ax = MARGIN + axles[i] * scale;
+                g.fillOval(ax - 9, floorY + 2, 18, 18);
+            }
+        }
+
+        // ťažisko
+        double x = MARGIN + cogX * scale;
+        g.setStroke(Color.web("#c00000"));
+        g.setLineWidth(2);
+        g.setLineDashes(6, 4);
+        g.strokeLine(x, MARGIN, x, floorY);
+        g.setLineDashes(null);
+        g.setFill(Color.web("#c00000"));
+        g.fillPolygon(new double[]{x - 7, x + 7, x}, new double[]{floorY + 12, floorY + 12, floorY}, 3);
+        g.setFont(Font.font(11));
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setTextBaseline(VPos.TOP);
+        g.fillText("ťažisko", x, floorY + 13);
+    }
+
     private static double getScale(Canvas canvas, int realWidth, int realHeight) {
         double scaleX = (canvas.getWidth() - 2 * MARGIN) / realWidth;
         double scaleY = (canvas.getHeight() - 2 * MARGIN) / realHeight;
