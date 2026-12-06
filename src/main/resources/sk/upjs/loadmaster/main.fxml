@@ -10,8 +10,15 @@
 
     <!-- Horná lišta: názov a výber vozidla -->
     <top>
-        <VBox styleClass="header" spacing="6">
-            <Label text="LoadMaster" styleClass="title"/>
+        <VBox styleClass="header" spacing="10">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="0">
+                    <Label text="LoadMaster" styleClass="title"/>
+                    <Label text="Plánovač nakládky nákladných vozidiel" styleClass="subtitle"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="themeButton" text="☾  Tmavý režim" onAction="#onToggleTheme" styleClass="theme-button"/>
+            </HBox>
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label text="Vozidlo:"/>
                 <ComboBox fx:id="truckComboBox" onAction="#onTruckChanged" prefWidth="260"/>
@@ -39,7 +46,7 @@
             <CheckBox fx:id="stackableCheckBox" text="Dá sa naň ukladať"/>
             <Button text="Pridať" onAction="#onAddBox" defaultButton="true" styleClass="primary" maxWidth="Infinity"/>
             <Separator/>
-            <Button text="Ukážkové údaje" onAction="#onDemoData" maxWidth="Infinity"/>
+            <Button text="Ukážkové údaje" onAction="#onDemoData" maxWidth="Infinity" styleClass="secondary"/>
         </VBox>
     </left>
 

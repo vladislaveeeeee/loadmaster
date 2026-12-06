@@ -4,7 +4,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -21,6 +23,10 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
 public class MainController {
+
+    // --- tmavý / svetlý režim ---
+    @FXML private Button themeButton;
+    private boolean darkMode = false;
 
     // --- výber vozidla ---
     @FXML private ComboBox<Truck> truckComboBox;
@@ -304,6 +310,25 @@ public class MainController {
         } else {
             tooBigLabel.setText("");
         }
+    }
+
+    // Prepína tmavý a svetlý režim: pridá alebo odoberie súbor dark.css,
+    // ktorý prekryje farby zo style.css. Plátna a 3D scénu treba prekresliť zvlášť.
+    @FXML
+    private void onToggleTheme() {
+        darkMode = !darkMode;
+        Scene scene = themeButton.getScene();
+        String darkCss = getClass().getResource("dark.css").toExternalForm();
+        if (darkMode) {
+            scene.getStylesheets().add(darkCss);
+            themeButton.setText("☀  Svetlý režim");
+        } else {
+            scene.getStylesheets().remove(darkCss);
+            themeButton.setText("☾  Tmavý režim");
+        }
+        TruckView.setDarkMode(darkMode);
+        view3d.setDarkMode(darkMode);
+        updateSummary(); // prekreslí plán aj 3D pohľad
     }
 
     @FXML

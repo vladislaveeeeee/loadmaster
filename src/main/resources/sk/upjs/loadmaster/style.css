@@ -1,53 +1,112 @@
-/* Základný vzhľad – plný dizajn príde vo verzii 0.6 */
+/* ==== LoadMaster – svetlý režim (základný vzhľad) ==== */
+
 .root {
-    -fx-font-family: "System";
     -fx-font-size: 13px;
-    -fx-background-color: #f4f6f9;
+    -fx-background-color: #f4f6fa;
+    -fx-accent: #2f5597;
+    -fx-focus-color: #2f5597;
+    -fx-faint-focus-color: #2f559722;
 }
+
+/* --- horná lišta --- */
 .header {
-    -fx-background-color: #1f3864;
-    -fx-padding: 12 16 12 16;
+    -fx-background-color: linear-gradient(to right, #1f3864, #2f5597);
+    -fx-padding: 14 20 14 20;
 }
 .header .label {
     -fx-text-fill: white;
 }
 .title {
-    -fx-font-size: 22px;
+    -fx-font-size: 24px;
     -fx-font-weight: bold;
 }
-.info {
-    -fx-opacity: 0.8;
+.subtitle {
+    -fx-opacity: 0.75;
 }
+.info {
+    -fx-opacity: 0.85;
+}
+.theme-button {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(255, 255, 255, 0.6);
+    -fx-border-radius: 16;
+    -fx-background-radius: 16;
+    -fx-text-fill: white;
+    -fx-padding: 5 14 5 14;
+    -fx-cursor: hand;
+}
+.theme-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* --- ľavý panel --- */
 .panel {
     -fx-background-color: white;
-    -fx-padding: 14;
-    -fx-border-color: #dde3ea;
+    -fx-padding: 18;
+    -fx-border-color: #e3e8ef;
     -fx-border-width: 0 1 0 0;
 }
 .panel-title {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
+    -fx-text-fill: #1f3864;
 }
-.content {
-    -fx-padding: 14;
+
+/* --- vstupy a tlačidlá --- */
+.text-field, .combo-box {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+.button {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
 }
 .primary {
     -fx-background-color: #2f5597;
     -fx-text-fill: white;
     -fx-font-weight: bold;
+    -fx-padding: 8;
 }
-.summary {
+.primary:hover {
+    -fx-background-color: #24467d;
+}
+.secondary {
+    -fx-background-color: #e8eef9;
+    -fx-text-fill: #1f3864;
+    -fx-padding: 7;
+}
+.secondary:hover {
+    -fx-background-color: #d6e1f5;
+}
+
+/* --- obsah kariet --- */
+.content {
+    -fx-padding: 14;
+}
+.tab-pane .tab {
+    -fx-background-radius: 6 6 0 0;
+    -fx-padding: 4 12 4 12;
+}
+.tab-pane .tab:selected {
     -fx-background-color: white;
-    -fx-padding: 10 16 10 16;
-    -fx-border-color: #dde3ea;
-    -fx-border-width: 1 0 0 0;
 }
-.warning {
-    -fx-text-fill: #c00000;
+
+/* --- tabuľka --- */
+.table-view {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #dde3ea;
+}
+.table-view .column-header {
+    -fx-background-color: #eef2f8;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #1f3864;
     -fx-font-weight: bold;
 }
 
-/* Riadok s krabicou, ktorá sa nezmestí do vozidla */
+/* Krabica, ktorá sa nezmestí do vozidla */
 .table-row-cell.too-big {
     -fx-background-color: #ffd9d9;
 }
@@ -58,7 +117,6 @@
 .table-row-cell.too-big:selected {
     -fx-background-color: #e57373;
 }
-
 /* Krabica, ktorá sa zmestí, ale v pláne už pre ňu nezostalo miesto */
 .table-row-cell.not-placed {
     -fx-background-color: #ffe9c7;
@@ -66,11 +124,31 @@
 .table-row-cell.not-placed .table-cell {
     -fx-text-fill: #9c5700;
 }
+
+/* --- štatistiky v pláne ako "štítky" --- */
 .stat {
     -fx-font-weight: bold;
     -fx-text-fill: #1f3864;
+    -fx-background-color: #e8eef9;
+    -fx-background-radius: 12;
+    -fx-padding: 4 12 4 12;
+}
+.stat.warning {
+    -fx-background-color: #ffe0e0;
 }
 
+/* --- spodná lišta --- */
+.summary {
+    -fx-background-color: white;
+    -fx-padding: 10 20 10 20;
+    -fx-border-color: #e3e8ef;
+    -fx-border-width: 1 0 0 0;
+}
+
+.warning {
+    -fx-text-fill: #c00000;
+    -fx-font-weight: bold;
+}
 .info-dark {
     -fx-text-fill: #555555;
 }

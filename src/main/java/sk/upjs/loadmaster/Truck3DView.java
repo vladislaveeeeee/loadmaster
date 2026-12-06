@@ -36,24 +36,32 @@ public class Truck3DView {
     private double lastMouseX;
     private double lastMouseY;
     private double cameraDistance = 1500;
+    private SubScene subScene;
+    private boolean darkMode = false;
 
     public Truck3DView(Pane pane) {
         world.getChildren().add(content);
         world.getTransforms().addAll(rotateX, rotateY);
 
-        AmbientLight ambient = new AmbientLight(Color.web("#9a9a9a"));
-        PointLight light = new PointLight(Color.web("#ffffff"));
-        light.setTranslateX(-800);
-        light.setTranslateY(-1500);
-        light.setTranslateZ(-1500);
+        // Mäkké osvetlenie: silnejšie rozptýlené svetlo + dve slabšie bodové svetlá z opačných strán,
+        // aby žiadna stena nebola úplne čierna a vrchné plochy neboli presvetlené
+        AmbientLight ambient = new AmbientLight(Color.web("#a8a8a8"));
+        PointLight light1 = new PointLight(Color.web("#707070"));
+        light1.setTranslateX(-1500);
+        light1.setTranslateY(-2000);
+        light1.setTranslateZ(-2000);
+        PointLight light2 = new PointLight(Color.web("#505050"));
+        light2.setTranslateX(1500);
+        light2.setTranslateY(-1000);
+        light2.setTranslateZ(2000);
 
-        Group root = new Group(world, ambient, light);
+        Group root = new Group(world, ambient, light1, light2);
 
         camera.setNearClip(1);
         camera.setFarClip(20000);
         camera.setTranslateZ(-cameraDistance);
 
-        SubScene subScene = new SubScene(root, 400, 300, true, SceneAntialiasing.BALANCED);
+        subScene = new SubScene(root, 400, 300, true, SceneAntialiasing.BALANCED);
         subScene.setFill(Color.web("#eef1f5"));
         subScene.setCamera(camera);
         subScene.widthProperty().bind(pane.widthProperty());
@@ -95,6 +103,15 @@ public class Truck3DView {
         });
     }
 
+    public void setDarkMode(boolean dark) {
+        darkMode = dark;
+        if (dark) {
+            subScene.setFill(Color.web("#1b1f26"));
+        } else {
+            subScene.setFill(Color.web("#eef1f5"));
+        }
+    }
+
     // Vráti pohľad do pôvodnej polohy
     public void resetView(Truck truck) {
         rotateX.setAngle(START_ANGLE_X);
@@ -127,7 +144,7 @@ public class Truck3DView {
 
             Color color = TruckView.getStopColor(p.getBox().getStop());
             PhongMaterial material = new PhongMaterial(color);
-            material.setSpecularColor(color.brighter());
+            material.setSpecularColor(Color.web("#202020")); // takmer bez lesku
             cube.setMaterial(material);
             content.getChildren().add(cube);
         }
@@ -144,7 +161,7 @@ public class Truck3DView {
         floor.setTranslateX(length / 2.0);
         floor.setTranslateY(2);
         floor.setTranslateZ(width / 2.0);
-        floor.setMaterial(new PhongMaterial(Color.web("#9aa5b1")));
+        floor.setMaterial(new PhongMaterial(darkMode ? Color.web("#3a4250") : Color.web("#c3cbd5")));
         content.getChildren().add(floor);
 
         // kabína (tmavý blok pred prednou stenou)
@@ -152,11 +169,11 @@ public class Truck3DView {
         cabin.setTranslateX(-60 - 10);
         cabin.setTranslateY(-height * 0.4);
         cabin.setTranslateZ(width / 2.0);
-        cabin.setMaterial(new PhongMaterial(Color.web("#1f3864")));
+        cabin.setMaterial(new PhongMaterial(Color.web("#3b5b9a")));
         content.getChildren().add(cabin);
 
         // 12 hrán kvádra ako tenké tyčky
-        PhongMaterial edgeMaterial = new PhongMaterial(Color.web("#1f3864"));
+        PhongMaterial edgeMaterial = new PhongMaterial(darkMode ? Color.web("#8fb3ff") : Color.web("#1f3864"));
         double t = 3; // hrúbka hrany
         double[] ys = {0, -height};
         double[] zs = {0, width};
