@@ -92,6 +92,15 @@
                     <HBox fx:id="legendBox" spacing="18" alignment="CENTER_LEFT"/>
                 </VBox>
             </Tab>
+            <Tab text="3D pohľad">
+                <VBox spacing="8" styleClass="content">
+                    <HBox spacing="15" alignment="CENTER_LEFT">
+                        <Label text="Ťahaj myšou – otáčanie, koliesko myši – priblíženie" styleClass="info-dark"/>
+                        <Button text="Pôvodný pohľad" onAction="#onReset3dView"/>
+                    </HBox>
+                    <Pane fx:id="view3dPane" VBox.vgrow="ALWAYS" minHeight="200" styleClass="view3d"/>
+                </VBox>
+            </Tab>
         </TabPane>
     </center>
 

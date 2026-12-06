@@ -64,6 +64,10 @@ public class MainController {
     @FXML private Label rearAxleLabel;
     @FXML private HBox legendBox;
 
+    // --- 3D pohľad ---
+    @FXML private Pane view3dPane;
+    private Truck3DView view3d;
+
     private LoadPlanner planner = new LoadPlanner();
 
     private ObservableList<Box> boxes = FXCollections.observableArrayList();
@@ -129,6 +133,9 @@ public class MainController {
         sideCanvas.widthProperty().addListener((observable, oldValue, newValue) -> drawPlan());
         sideCanvas.heightProperty().addListener((observable, oldValue, newValue) -> drawPlan());
 
+        view3d = new Truck3DView(view3dPane);
+        view3d.resetView(truckComboBox.getValue());
+
         stackableCheckBox.setSelected(true);
         stopField.setText("1");
 
@@ -138,6 +145,9 @@ public class MainController {
     @FXML
     private void onTruckChanged() {
         updateSummary();
+        if (view3d != null) { // pri štarte sa volá skôr, ako 3D pohľad existuje
+            view3d.resetView(truckComboBox.getValue());
+        }
         boxTable.refresh(); // prekreslí riadky, aby sa obnovilo červené zvýraznenie
 
         // Zoznam krabíc, ktoré sa do nového vozidla nezmestia
@@ -272,6 +282,9 @@ public class MainController {
         // Naplánujeme rozmiestnenie a prekreslíme plán
         planner.plan(boxes, truck);
         drawPlan();
+        if (view3d != null) {
+            view3d.update(truck, planner.getPlacements());
+        }
         floorLabel.setText(String.format("Využitie podlahy: %.1f %%", planner.getFloorUsagePercent(truck)));
         ldmLabel.setText(String.format("Ložné metre: %.2f m", planner.getLoadingMeters()));
         updateAxleLabels(truck);
@@ -291,6 +304,11 @@ public class MainController {
         } else {
             tooBigLabel.setText("");
         }
+    }
+
+    @FXML
+    private void onReset3dView() {
+        view3d.resetView(truckComboBox.getValue());
     }
 
     // Ťažisko a zaťaženie náprav, červenou ak je náprava preťažená

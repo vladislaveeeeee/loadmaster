@@ -70,3 +70,10 @@
     -fx-font-weight: bold;
     -fx-text-fill: #1f3864;
 }
+
+.info-dark {
+    -fx-text-fill: #555555;
+}
+.view3d {
+    -fx-border-color: #dde3ea;
+}
